@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ထိုင်း အလုပ်ပိုက်ဆံ မှတ်စု</title>
+
+<style>
+
+body{
+    margin:0;
+    padding:20px;
+    background:#f1f5f9;
+    font-family:Arial, sans-serif;
+}
+
+.box{
+    max-width:650px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:20px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h2{
+    text-align:center;
+    color:#009688;
+    margin-bottom:20px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border-radius:12px;
+    border:1px solid #ccc;
+    font-size:16px;
+    box-sizing:border-box;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin-top:15px;
+    border:none;
+    border-radius:12px;
+    background:#009688;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#00796b;
+}
+
+table{
+    width:100%;
+    margin-top:20px;
+    border-collapse:collapse;
+}
+
+table th,
+table td{
+    border:1px solid #ddd;
+    padding:10px;
+    text-align:center;
+    font-size:14px;
+}
+
+table th{
+    background:#009688;
+    color:white;
+}
+
+.total{
+    margin-top:20px;
+    text-align:center;
+    font-size:24px;
+    color:#e91e63;
+    font-weight:bold;
+}
+
+.small{
+    margin-top:5px;
+    color:#666;
+    font-size:14px;
+}
+
+.total-box{
+    margin-top:20px;
+}
+
+.slip-btn{
+    background:#e91e63;
+    margin-top:10px;
+}
+
+.slip-btn:hover{
+    background:#c2185b;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <h2>🇹🇭 ထိုင်း အလုပ်ပိုက်ဆံ မှတ်စု</h2>
+
+    <!-- Date -->
+    <input type="date" id="date">
+
+    <!-- Salary -->
+    <input 
+        type="number"
+        id="salary"
+        placeholder="1 ရက် နေ့စားခ ထည့်ပါ"
+    >
+
+    <!-- OT Price -->
+    <input 
+        type="number"
+        id="otPrice"
+        placeholder="1 နာရီ OT ဘယ်လောက်ရလဲ"
+    >
+
+    <!-- OT Hour -->
+    <input 
+        type="number"
+        id="otHour"
+        placeholder="OT နာရီ ထည့်ပါ"
+    >
+
+    <!-- Work Days -->
+    <input 
+        type="number"
+        id="advanceDay"
+        placeholder="ဘယ်နှစ်ရက်စာလဲ (မထည့်ရင် 1 ရက်)"
+    >
+
+    <div class="small">
+        ဥပမာ - 2 ထည့်ရင် 2 ရက်စာ တွက်ပေးမယ်
+    </div>
+
+    <!-- Save Button -->
+    <button onclick="addData()">သိမ်းမယ်</button>
+
+    <!-- Table -->
+    <table>
+
+        <thead>
+            <tr>
+                <th>ရက်စွဲ</th>
+                <th>နေ့စား</th>
+                <th>OT</th>
+                <th>ရက်စာ</th>
+                <th>စုစုပေါင်း</th>
+            </tr>
+        </thead>
+
+        <tbody id="dataTable"></tbody>
+
+    </table>
+
+    <!-- Total -->
+    <div class="total-box">
+
+        <div class="total" id="grandTotal">
+            စုစုပေါင်း = 0 ဘတ်
+        </div>
+
+        <!-- Slip Button -->
+        <button onclick="downloadSlip()" class="slip-btn">
+            📄 စလစ်ထုတ်မယ်
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+let total = 0;
+
+// Auto Date
+window.onload = function(){
+
+    let today = new Date();
+
+    let year = today.getFullYear();
+    let month = String(today.getMonth() + 1).padStart(2, '0');
+    let day = String(today.getDate()).padStart(2, '0');
+
+    document.getElementById("date").value =
+        `${year}-${month}-${day}`;
+
+};
+
+// Add Data
+function addData(){
+
+    let date =
+        document.getElementById("date").value;
+
+    let salary =
+        Number(document.getElementById("salary").value);
+
+    let otPrice =
+        Number(document.getElementById("otPrice").value);
+
+    let otHour =
+        Number(document.getElementById("otHour").value);
+
+    let advanceDay =
+        Number(document.getElementById("advanceDay").value);
+
+    // မထည့်ရင် 1 ရက်
+    if(advanceDay == 0){
+        advanceDay = 1;
+    }
+
+    // OT Total
+    let otTotal = otPrice * otHour;
+
+    // Total
+    let all = (salary * advanceDay) + otTotal;
+
+    // Grand Total
+    total += all;
+
+    // Table Row
+    let row = `
+        <tr>
+            <td>${date}</td>
+            <td>${salary} ฿</td>
+            <td>${otHour} hr = ${otTotal} ฿</td>
+            <td>${advanceDay} ရက်စာ</td>
+            <td>${all} ฿</td>
+        </tr>
+    `;
+
+    document.getElementById("dataTable").innerHTML += row;
+
+    // Show Total
+    document.getElementById("grandTotal").innerHTML =
+        "စုစုပေါင်း = " + total + " ဘတ်";
+
+    // Clear Input
+    document.getElementById("salary").value = "";
+    document.getElementById("otHour").value = "";
+    document.getElementById("advanceDay").value = "";
+
+}
+
+// Download Slip
+function downloadSlip(){
+
+    let text =
+`🇹🇭 ထိုင်း အလုပ်ပိုက်ဆံ စလစ်
+
+${document.getElementById("grandTotal").innerText}
+
+--------------------------------
+ကျေးဇူးတင်ပါတယ်`;
+
+    let blob = new Blob([text], {type:"text/plain"});
+
+    let a = document.createElement("a");
+
+    a.href = URL.createObjectURL(blob);
+
+    a.download = "salary-slip.txt";
+
+    a.click();
+}
+
+</script>
+
+</body>
+</html>
