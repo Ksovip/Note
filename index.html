@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>ထိုင်း အလုပ်ပိုက်ဆံ မှတ်စု</title>
+<title>ထိုင်း အလုပ်ပိုက်ဆံ စလစ်</title>
 
 <style>
 
@@ -16,7 +16,7 @@ body{
 }
 
 .box{
-    max-width:650px;
+    max-width:700px;
     margin:auto;
     background:white;
     padding:20px;
@@ -56,6 +56,14 @@ button:hover{
     background:#00796b;
 }
 
+.slip-btn{
+    background:#e91e63;
+}
+
+.slip-btn:hover{
+    background:#c2185b;
+}
+
 table{
     width:100%;
     margin-top:20px;
@@ -81,6 +89,7 @@ table th{
     font-size:24px;
     color:#e91e63;
     font-weight:bold;
+    line-height:1.8;
 }
 
 .small{
@@ -89,17 +98,46 @@ table th{
     font-size:14px;
 }
 
-.total-box{
+/* Slip */
+
+#slip{
+    display:none;
     margin-top:20px;
+    padding:20px;
+    border-radius:20px;
+    background:white;
+    border:2px dashed #009688;
 }
 
-.slip-btn{
-    background:#e91e63;
+.slip-header{
+    text-align:center;
+    font-size:26px;
+    font-weight:bold;
+    color:#009688;
+}
+
+.slip-logo{
+    width:90px;
+    height:90px;
+    border-radius:50%;
+    display:block;
+    margin:auto;
+    margin-bottom:10px;
+    object-fit:cover;
+}
+
+.slip-text{
     margin-top:10px;
+    font-size:18px;
 }
 
-.slip-btn:hover{
-    background:#c2185b;
+.slip-total{
+    margin-top:20px;
+    font-size:24px;
+    color:#e91e63;
+    font-weight:bold;
+    text-align:center;
+    line-height:1.8;
 }
 
 </style>
@@ -135,7 +173,7 @@ table th{
         placeholder="OT နာရီ ထည့်ပါ"
     >
 
-    <!-- Work Days -->
+    <!-- Work Day -->
     <input 
         type="number"
         id="advanceDay"
@@ -167,24 +205,61 @@ table th{
     </table>
 
     <!-- Total -->
-    <div class="total-box">
+    <div class="total" id="grandTotal">
+        စုစုပေါင်း = 0 ဘတ် <br>
+        OT စုစုပေါင်း = 0 နာရီ
+    </div>
 
-        <div class="total" id="grandTotal">
-            စုစုပေါင်း = 0 ဘတ်
+    <!-- Show Slip -->
+    <button onclick="showSlip()" class="slip-btn">
+        📄 စလစ်ထုတ်မယ်
+    </button>
+
+    <!-- Download Image -->
+    <button onclick="downloadSlipImage()" class="slip-btn">
+        📥 စလစ်ပုံ ဒေါင်းယူမယ်
+    </button>
+
+    <!-- Salary Slip -->
+    <div id="slip">
+
+        <!-- Logo -->
+        <img 
+            src="https://i.imgur.com/2DhmtJ4.png"
+            class="slip-logo"
+        >
+
+        <div class="slip-header">
+            🇹🇭 Salary Slip
         </div>
 
-        <!-- Slip Button -->
-        <button onclick="downloadSlip()" class="slip-btn">
-            📄 စလစ်ထုတ်မယ်
-        </button>
+        <div class="slip-text" id="slipDate"></div>
+
+        <div class="slip-text" id="slipSalary"></div>
+
+        <div class="slip-text" id="slipOt"></div>
+
+        <div class="slip-text" id="slipDay"></div>
+
+        <div class="slip-total" id="slipTotal"></div>
 
     </div>
 
 </div>
 
+<!-- html2canvas -->
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
 <script>
 
+// Global
 let total = 0;
+let totalOtHour = 0;
+
+let lastSalary = 0;
+let lastOt = 0;
+let lastDay = 1;
+let lastAll = 0;
 
 // Auto Date
 window.onload = function(){
@@ -218,7 +293,7 @@ function addData(){
     let advanceDay =
         Number(document.getElementById("advanceDay").value);
 
-    // မထည့်ရင် 1 ရက်
+    // Default 1 Day
     if(advanceDay == 0){
         advanceDay = 1;
     }
@@ -226,13 +301,22 @@ function addData(){
     // OT Total
     let otTotal = otPrice * otHour;
 
-    // Total
+    // Final Total
     let all = (salary * advanceDay) + otTotal;
 
     // Grand Total
     total += all;
 
-    // Table Row
+    // Total OT Hour
+    totalOtHour += otHour;
+
+    // Save Last Data
+    lastSalary = salary;
+    lastOt = otTotal;
+    lastDay = advanceDay;
+    lastAll = all;
+
+    // Add Row
     let row = `
         <tr>
             <td>${date}</td>
@@ -247,35 +331,83 @@ function addData(){
 
     // Show Total
     document.getElementById("grandTotal").innerHTML =
-        "စုစုပေါင်း = " + total + " ဘတ်";
+    `
+    စုစုပေါင်း = ${total} ဘတ် <br>
+    OT စုစုပေါင်း = ${totalOtHour} နာရီ
+    `;
 
-    // Clear Input
+    // Clear
     document.getElementById("salary").value = "";
     document.getElementById("otHour").value = "";
     document.getElementById("advanceDay").value = "";
 
 }
 
-// Download Slip
-function downloadSlip(){
+// Show Slip
+function showSlip(){
 
-    let text =
-`🇹🇭 ထိုင်း အလုပ်ပိုက်ဆံ စလစ်
+    let date =
+        document.getElementById("date").value;
 
-${document.getElementById("grandTotal").innerText}
+    document.getElementById("slip").style.display = "block";
 
---------------------------------
-ကျေးဇူးတင်ပါတယ်`;
+    document.getElementById("slipDate").innerHTML =
+        "📅 Date : " + date;
 
-    let blob = new Blob([text], {type:"text/plain"});
+    document.getElementById("slipSalary").innerHTML =
+        "💵 Salary : " + lastSalary + " ฿";
 
-    let a = document.createElement("a");
+    document.getElementById("slipOt").innerHTML =
+        "⏰ OT : " + lastOt + " ฿";
 
-    a.href = URL.createObjectURL(blob);
+    document.getElementById("slipDay").innerHTML =
+        "📆 Work Day : " + lastDay + " ရက်";
 
-    a.download = "salary-slip.txt";
+    // Slip Total
+    document.getElementById("slipTotal").innerHTML =
+    `
+    ဒီနေ့စုစုပေါင်း = ${lastAll} ฿ <br><br>
 
-    a.click();
+    💰 အားလုံးစုစုပေါင်း = ${total} ฿ <br>
+
+    ⏰ OT စုစုပေါင်း = ${totalOtHour} နာရီ
+    `;
+
+}
+
+// Download Slip Image
+function downloadSlipImage(){
+
+    let slip = document.getElementById("slip");
+
+    // Slip မဖွင့်ရသေးရင်
+    if(slip.style.display == "none"){
+
+        alert("အရင် စလစ်ထုတ်မယ် ကိုနှိပ်ပါ");
+
+        return;
+    }
+
+    html2canvas(slip, {
+        scale: 2
+    }).then(function(canvas){
+
+        let image = canvas.toDataURL("image/png");
+
+        let link = document.createElement("a");
+
+        link.href = image;
+
+        link.download = "salary-slip.png";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        document.body.removeChild(link);
+
+    });
+
 }
 
 </script>
